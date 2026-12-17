@@ -1,0 +1,10 @@
+# Das Repo wird öffentlich (GitHub Pages): keine echten Zählerstände, keine Backups.
+zaehlzentrale-*.json
+zaehlzentrale-*.csv
+*.ics
+privat/
+.claude/
+.impeccable/
+.env*
+PRODUCT.md
+DESIGN.md

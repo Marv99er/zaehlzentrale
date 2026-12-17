@@ -1,0 +1,173 @@
+@font-face { font-family: Gabarito; src: url("schrift/gabarito.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+
+/* Drei Farben: Hellgrau ist der Grund, Oliv #525440 die Zweitfarbe, Nougatbraun #927a65 die Akzente (Öl, Pfeile, Eintragen).
+   Alles andere sind Abstufungen davon. */
+:root {
+  color-scheme: light;
+  --grund: #e0e1de; --blatt: #f4f4f1; --mulde: #525440; --auf-mulde: #fff;
+  --tinte: #23241b; --leise: #55574a; --linie: #cccdc5;
+  --druck: #927a65; --auf-druck: #fff;
+  --tank-oel: #927a65; --tank-leer: #f4f4f1; --spiegel: #4f3d2f; --auf-oel: #fff;
+  --oel: #927a65; --wasser: #525440; --bezug: #525440; --einspeisung: #525440; --eigen: #525440; --haus: #525440;
+  --ruhig: cubic-bezier(.16, 1, .3, 1);
+}
+.reihe-oel { --reihe: var(--oel); } .reihe-wasser { --reihe: var(--wasser); } .reihe-bezug { --reihe: var(--bezug); }
+.reihe-einspeisung { --reihe: var(--einspeisung); } .reihe-eigen { --reihe: var(--eigen); } .reihe-haus { --reihe: var(--haus); }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+::selection { background: var(--tank-oel); color: var(--auf-oel); }
+html { background: var(--grund); accent-color: var(--druck); caret-color: var(--druck); scrollbar-color: var(--leise) transparent; }
+body { margin: 0; color: var(--tinte); font: 400 1.0625rem/1.45 Gabarito, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+main { max-width: 34rem; margin: auto; padding: .75rem 1rem calc(8.5rem + env(safe-area-inset-bottom)); outline: none; }
+h1 { font-size: 1.625rem; font-weight: 800; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-size: 1.375rem; font-weight: 750; line-height: 1.2; margin: 0 0 .75rem; }
+h3 { font-size: 1.0625rem; font-weight: 700; line-height: 1.25; margin: 0; }
+h2 small, h3 small { font-size: .9375rem; font-weight: 400; color: var(--leise); }
+p { margin: .5rem 0; text-wrap: pretty; }
+a { color: inherit; text-decoration-color: var(--druck); text-underline-offset: .2em; text-decoration-thickness: .08em; }
+:focus-visible { outline: 3px solid var(--tinte); outline-offset: 3px; }
+main:focus-visible { outline: none; }
+.leise { color: var(--leise); font-size: 1rem; }
+.symbol { width: 1.5em; height: 1.5em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; min-height: 3rem; margin-bottom: 1rem; }
+header > a { display: inline-flex; align-items: center; min-height: 3rem; font-weight: 600; }
+.symbol-links, .symbol-rechts { color: var(--druck); }
+.zurueck { flex-basis: 100%; text-decoration: none; margin-left: -.35rem; }
+
+/* ---------- Tank ---------- */
+/* Als Prozentwert angemeldet, damit Ölspiegel, Schnittkante und Schrift gemeinsam laufen. */
+@property --fuellung { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+.tank-bereich { margin: 1.25rem 0 1.5rem; }
+.tank { position: relative; height: clamp(15rem, 42svh, 21rem); border: 4px solid var(--tinte); border-radius: 2rem; background: var(--tank-leer); transition: --fuellung .45s var(--ruhig); }
+.tank.klein { height: 12rem; margin-top: 1.75rem; }
+/* Einfüll- und Entlüftungsstutzen */
+.tank::before, .tank::after { content: ""; position: absolute; bottom: 100%; left: 2.5rem; width: 3.25rem; height: .9rem; background: var(--tinte); border-radius: .4rem .4rem 0 0; }
+.tank::after { left: 7rem; width: 1.5rem; height: .55rem; }
+.tank-lage { position: absolute; inset: 0; border-radius: 1.7rem; display: flex; flex-direction: column; justify-content: flex-start; padding: 2.75rem 5rem 0 1.25rem; }
+.klein .tank-lage { padding-top: 1.5rem; }
+/* Schwarz in beiden Lagen, auch im Öl. Nur die Skala wechselt auf Weiß. */
+.tank-liter, .tank-cm { color: #000; }
+.tank-lage.oel {
+  background: linear-gradient(to top, var(--tank-oel) calc(var(--fuellung) - 4px), var(--spiegel) 0); color: var(--auf-oel);
+  clip-path: inset(calc(100% - var(--fuellung)) 0 0 0 round 0 0 1.7rem 1.7rem);
+}
+.tank.bewegt { animation: spiegel 1.1s var(--ruhig); }
+@keyframes spiegel { from { --fuellung: var(--von); } }
+.tank-liter { font-size: clamp(3.75rem, 20vw, 5.75rem); font-weight: 850; line-height: .95; letter-spacing: -.035em; white-space: nowrap; }
+.tank-liter:empty { display: none; }
+.tank-cm { font-size: 1.25rem; font-weight: 650; margin-top: .5rem; }
+.tank.klein .tank-liter { font-size: 3.5rem; }
+.tank-skala { position: absolute; inset: 0 0 0 auto; width: 4.5rem; font-size: .9375rem; font-weight: 650; }
+.strich { position: absolute; right: 0; bottom: var(--hoehe); width: 4.5rem; height: 0; display: flex; align-items: center; justify-content: flex-end; gap: .5rem; }
+.strich::after { content: ""; width: .75rem; height: 2px; background: currentColor; }
+.strich.lang::after { width: 1.5rem; height: 3px; }
+.tank-info { margin-top: .9rem; }
+.tank-info p { margin: 0; }
+.tank-info p:first-child { font-size: 1.1875rem; font-weight: 650; line-height: 1.3; }
+
+/* ---------- Blätter ---------- */
+.blatt { background: var(--blatt); border-radius: 1.75rem; padding: 1.25rem 1.125rem; margin: 1rem 0; }
+.verlaufsblatt { margin-inline: -1rem; padding: 1rem 1rem 1.5rem; }
+.bereich { padding-top: 1.5rem; margin-top: 1.5rem; border-top: 2px solid var(--linie); }
+.zeitwahl + .bereich { border-top: 0; margin-top: 0; padding-top: 0; }
+.bereich h2 { margin: 0; }
+.bereich h2 a { display: flex; align-items: center; gap: .5rem; min-height: 3rem; color: inherit; text-decoration: none; }
+.bereich h2 .symbol-rechts { margin-left: auto; }
+.kurz { margin-top: 1.25rem; }
+.kurz-werte { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin: .35rem 0 .75rem; }
+.kurz-werte p { margin: 0; font-weight: 650; }
+.kurz-werte p:last-child { text-align: right; }
+.kurz-werte span { display: block; font-size: .9375rem; font-weight: 400; color: var(--leise); }
+.kurz-werte .schnittwert { font-size: 1.75rem; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
+.hinweis { border: 2px solid var(--tinte); border-radius: 1.25rem; padding: .75rem 1rem; margin: 1rem 0; }
+.hinweis .knoepfe { margin: .75rem 0 .25rem; }
+.start { font-size: 1.1875rem; max-width: 30ch; }
+
+/* ---------- Knöpfe ---------- */
+button, .knopf {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .5rem 1.25rem; border: 2px solid var(--druck);
+  border-radius: 1.1rem; background: var(--druck); color: var(--auf-druck); font: inherit; font-size: 1.1875rem; font-weight: 700; text-decoration: none; cursor: pointer;
+  transition: transform .18s var(--ruhig), filter .18s;
+}
+button:active, .knopf:active, .leiste a:active { transform: scale(.97); }
+button:disabled { opacity: .4; cursor: default; transform: none; }
+.zweit { background: var(--mulde); color: var(--auf-mulde); border-color: var(--mulde); }
+.gefahr { background: none; border-color: transparent; color: var(--tinte); text-decoration-color: var(--druck); padding-inline: 0; margin-top: 1.5rem; text-decoration: underline var(--druck); text-underline-offset: .2em; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: .625rem; margin: 1.25rem 0; }
+.knoepfe > * { flex: 1 auto; padding-inline: 1rem; }
+
+.leiste {
+  position: fixed; inset: auto 0 0; z-index: 1; max-width: 34rem; margin: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+  padding: .625rem .75rem calc(.75rem + env(safe-area-inset-bottom)); background: var(--grund); border-radius: 1.5rem 1.5rem 0 0;
+}
+.leiste span { grid-column: 1 / -1; font-weight: 650; font-size: 1rem; padding: 0 .5rem .375rem; }
+.leiste a { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 3.75rem; background: var(--druck); color: var(--auf-druck); font-weight: 750; font-size: 1.1875rem; text-decoration: none; transition: transform .18s var(--ruhig); }
+.leiste a:first-of-type { border-radius: 1.25rem .25rem .25rem 1.25rem; }
+.leiste a:last-of-type { border-radius: .25rem 1.25rem 1.25rem .25rem; }
+@media (hover: hover) { button:not(:disabled):hover, .knopf:hover, .leiste a:hover { filter: brightness(1.07); } }
+
+.zeitwahl { margin: .25rem 0 1rem; }
+.umschalter { display: flex; gap: .25rem; padding: .25rem; border-radius: 1.1rem; background: var(--mulde); }
+.umschalter > * { flex: 1; min-height: 3rem; display: flex; align-items: center; justify-content: center; border: 0; border-radius: .9rem; padding: 0; background: none; color: var(--auf-mulde); font-size: 1.0625rem; font-weight: 650; text-decoration: none; }
+.umschalter > [aria-pressed=true], .umschalter > [aria-current] { background: var(--blatt); color: var(--tinte); }
+.blaettern { display: flex; align-items: center; min-height: 3rem; margin-top: .375rem; text-align: center; }
+.blaettern span { flex: 1; }
+.blaettern button { min-width: 3rem; min-height: 3rem; padding: 0; border: 0; background: none; color: var(--druck); }
+
+.staende { margin: .5rem 0 1rem; }
+.staende dl { margin: .25rem 0 0; }
+.staende p { margin: 0; }
+.staende div { display: flex; justify-content: space-between; gap: 1rem; padding: .2rem 0; }
+.staende dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------- Diagramm und Zahlen ---------- */
+.zahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .75rem 1rem; margin: 0 0 1.25rem; }
+.zahlen div { display: flex; flex-direction: column-reverse; }
+.zahlen dt { color: var(--leise); font-size: .9375rem; }
+.zahlen dd { margin: 0; font-size: 1.375rem; font-weight: 750; line-height: 1.15; }
+.diagramm { display: block; width: 100%; height: auto; overflow: visible; }
+.gitter { stroke: var(--linie); stroke-width: 1; }
+.balken { fill: var(--reihe); }
+.unvollstaendig { opacity: .4; }
+.treffer { fill: transparent; }
+.periode { cursor: pointer; outline: none; }
+.klein .periode { cursor: inherit; }
+.gewaehlt .treffer { fill: color-mix(in srgb, var(--tinte) 10%, transparent); }
+.periode:focus-visible .treffer { stroke: var(--tinte); stroke-width: 2; }
+.schnitt { stroke: var(--tinte); stroke-width: 1.5; stroke-dasharray: 6 4; pointer-events: none; }
+.achse { fill: var(--leise); font-size: 12px; pointer-events: none; font-variant-numeric: tabular-nums; }
+.achse.rechts { text-anchor: end; }
+.achse.mitte { text-anchor: middle; }
+.schnitt-text { fill: var(--tinte); font-weight: 700; paint-order: stroke; stroke: var(--blatt); stroke-width: 5px; stroke-linejoin: round; }
+.auswahl { font-weight: 650; min-height: 2.9em; margin-bottom: 0; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; font-weight: 400; padding: .5rem 0; border-bottom: 1px solid var(--linie); vertical-align: top; }
+th:last-child, td { text-align: right; padding-left: .75rem; font-variant-numeric: tabular-nums; }
+thead th { color: var(--leise); }
+summary { padding: .75rem 0; cursor: pointer; font-weight: 650; }
+summary::marker { color: var(--druck); }
+.verlauf { list-style: none; margin: 0; padding: 0; }
+.verlauf a { display: block; padding: .75rem 0; color: inherit; text-decoration: none; border-top: 1px solid var(--linie); }
+.verlauf li:first-child a { border-top: 0; padding-top: 0; }
+
+/* ---------- Formular ---------- */
+form { margin-top: 1.25rem; }
+.feld { margin: 1.25rem 0; }
+.feld label { display: block; font-weight: 700; margin-bottom: .35rem; }
+.feld p { margin: .35rem 0 0; }
+.feld p:empty { display: none; }
+input, select { width: 100%; min-height: 3.25rem; padding: .5rem 1rem; border: 2px solid var(--leise); border-radius: 1.1rem; background: var(--blatt); color: inherit; font: inherit; font-weight: 600; }
+input[inputmode] { min-height: 4.25rem; font-size: 2rem; font-weight: 750; }
+input:focus-visible, select:focus-visible { outline: 3px solid var(--tinte); outline-offset: 0; border-color: var(--tinte); }
+input[type=file] { padding-top: .8rem; border-style: dashed; }
+[aria-invalid] { border-color: var(--druck); }
+#antwort:not(:empty) { background: var(--blatt); border: 2px solid var(--druck); border-radius: 1.25rem; padding: .625rem 1rem; }
+#antwort .knoepfe { margin: .75rem 0 .375rem; }
+#status {
+  position: fixed; inset: auto 1rem calc(7.75rem + env(safe-area-inset-bottom)); z-index: 2; max-width: 32rem; margin: auto; padding: .875rem 1.125rem;
+  border-radius: 1.1rem; background: var(--tinte); color: var(--blatt); font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

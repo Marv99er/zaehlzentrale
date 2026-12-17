@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- GitHub Pages erlaubt keine eigenen Header, darum CSP als Meta-Tag. Die App lädt und sendet nichts nach außen. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Zählzentrale</title>
+  <meta name="theme-color" content="#e0e1de">
+  <link rel="preload" href="schrift/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <main tabindex="-1"></main>
+  <p id="status" role="status" hidden></p>
+  <noscript>Die Zählzentrale braucht JavaScript.</noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

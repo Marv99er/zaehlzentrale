@@ -1,0 +1,17 @@
+{
+  "name": "Zählzentrale",
+  "short_name": "Zählzentrale",
+  "description": "Öl, Wasser und Strom ablesen, Verbrauch sehen",
+  "lang": "de",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e0e1de",
+  "theme_color": "#e0e1de",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
