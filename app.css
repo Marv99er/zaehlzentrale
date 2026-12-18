@@ -19,7 +19,7 @@
 ::selection { background: var(--tank-oel); color: var(--auf-oel); }
 html { background: var(--grund); accent-color: var(--druck); caret-color: var(--druck); scrollbar-color: var(--leise) transparent; }
 body { margin: 0; color: var(--tinte); font: 400 1.0625rem/1.45 Gabarito, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
-main { max-width: 34rem; margin: auto; padding: .75rem 1rem calc(8.5rem + env(safe-area-inset-bottom)); outline: none; }
+main { max-width: 34rem; margin: auto; padding: .75rem 1rem calc(6.5rem + env(safe-area-inset-bottom)); outline: none; }
 h1 { font-size: 1.625rem; font-weight: 800; line-height: 1.15; margin: 0; text-wrap: balance; }
 h2 { font-size: 1.375rem; font-weight: 750; line-height: 1.2; margin: 0 0 .75rem; }
 h3 { font-size: 1.0625rem; font-weight: 700; line-height: 1.25; margin: 0; }
@@ -98,15 +98,25 @@ button:disabled { opacity: .4; cursor: default; transform: none; }
 .knoepfe { display: flex; flex-wrap: wrap; gap: .625rem; margin: 1.25rem 0; }
 .knoepfe > * { flex: 1 auto; padding-inline: 1rem; }
 
-.leiste {
-  position: fixed; inset: auto 0 0; z-index: 1; max-width: 34rem; margin: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
-  padding: .625rem .75rem calc(.75rem + env(safe-area-inset-bottom)); background: var(--grund); border-radius: 1.5rem 1.5rem 0 0;
-}
-.leiste span { grid-column: 1 / -1; font-weight: 650; font-size: 1rem; padding: 0 .5rem .375rem; }
+.leiste { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 0 0 1.5rem; }
+.leiste h2 { grid-column: 1 / -1; font-size: 1.0625rem; font-weight: 700; margin: 0 0 .5rem; }
 .leiste a { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 3.75rem; background: var(--druck); color: var(--auf-druck); font-weight: 750; font-size: 1.1875rem; text-decoration: none; transition: transform .18s var(--ruhig); }
 .leiste a:first-of-type { border-radius: 1.25rem .25rem .25rem 1.25rem; }
 .leiste a:last-of-type { border-radius: .25rem 1.25rem 1.25rem .25rem; }
 @media (hover: hover) { button:not(:disabled):hover, .knopf:hover, .leiste a:hover { filter: brightness(1.07); } }
+
+/* Leiste unten: wechselt zwischen den Bildschirmen, in jeder Ansicht gleich. */
+.tabs {
+  position: fixed; inset: auto 0 0; z-index: 1; max-width: 34rem; margin: auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: .125rem;
+  padding: .375rem .375rem calc(.375rem + env(safe-area-inset-bottom)); background: var(--mulde); border-radius: 1.5rem 1.5rem 0 0;
+}
+.tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .125rem; min-height: 3.75rem; border-radius: 1.1rem;
+  color: var(--auf-mulde); font-size: .875rem; font-weight: 650; line-height: 1.1; text-decoration: none; transition: transform .18s var(--ruhig); }
+.tabs a:active { transform: scale(.95); }
+.tabs [aria-current] { background: var(--blatt); color: var(--tinte); }
+.tabs [aria-current] .symbol { color: var(--druck); }
+.tabs .symbol { width: 1.5rem; height: 1.5rem; }
+.tabs a:focus-visible { outline-color: var(--auf-mulde); outline-offset: -3px; }
 
 .zeitwahl { margin: .25rem 0 1rem; }
 .umschalter { display: flex; gap: .25rem; padding: .25rem; border-radius: 1.1rem; background: var(--mulde); }
@@ -167,7 +177,7 @@ input[type=file] { padding-top: .8rem; border-style: dashed; }
 #antwort:not(:empty) { background: var(--blatt); border: 2px solid var(--druck); border-radius: 1.25rem; padding: .625rem 1rem; }
 #antwort .knoepfe { margin: .75rem 0 .375rem; }
 #status {
-  position: fixed; inset: auto 1rem calc(7.75rem + env(safe-area-inset-bottom)); z-index: 2; max-width: 32rem; margin: auto; padding: .875rem 1.125rem;
+  position: fixed; inset: auto 1rem calc(5.5rem + env(safe-area-inset-bottom)); z-index: 2; max-width: 32rem; margin: auto; padding: .875rem 1.125rem;
   border-radius: 1.1rem; background: var(--tinte); color: var(--blatt); font-weight: 600;
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

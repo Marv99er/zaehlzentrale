@@ -52,10 +52,18 @@ test("Ablesung und Lieferung am selben Tag, vorher wie nachher", () => {
   }
 });
 
-test("Lieferung mit kleiner Messabweichung ist in Ordnung, mit großer nicht", () => {
+test("Lieferung setzt den Stand neu, auch wenn Anzeige und Lieferschein nicht passen", () => {
   const vorher = [oel("2026-01-01", 40)];
   assert.deepEqual(R.pruefe(vorher, oel("2026-01-02", 131, 3000)), {});
-  assert.ok(R.pruefe(vorher, oel("2026-01-02", 145, 3000)).fehler);
+  assert.deepEqual(R.pruefe(vorher, oel("2026-01-02", 145, 3000)), {});
+  // Fast leerer Tank, Anzeige zeigt nach 3000 L nur 85 cm (2833 L)
+  assert.ok(R.bereinige(oel("2026-01-02", 85, 3000), "2026-12-31").eintrag);
+  assert.deepEqual(R.pruefe([oel("2026-01-01", 2)], oel("2026-01-02", 85, 3000)), {});
+  // Grober Zahlendreher: nur nachfragen, nie ablehnen
+  assert.equal(R.pruefe([oel("2026-01-01", 2)], oel("2026-01-02", 50, 3000)).frage, "sicher");
+  const r = R.baueReihe([oel("2026-01-01", 5), oel("2026-02-01", 145, 3000), oel("2026-03-01", 140)], "oel");
+  assert.equal(r.konflikte.length, 0);
+  nah(r.gesamt, R.zuLiter(5));
 });
 
 test("Höherer Ölstand fragt nach dem Tanken", () => {
@@ -138,7 +146,7 @@ test("Deutsche Zahlen", () => {
 test("Einträge werden bereinigt und geprüft", () => {
   const h = "2026-12-17";
   assert.deepEqual(R.bereinige({ ...wasser("2026-01-01", 5), boese: 1 }, h).eintrag, { bereich: "wasser", art: "ablesung", datum: "2026-01-01", werte: { wasser: 5 } });
-  for (const e of [wasser("2026-12-18", 5), wasser("2026-02-30", 5), wasser("2026-01-01", "5"), oel("2026-01-01", 151), oel("2026-01-01", 50, 3000), strom("2026-01-01", 5), null, { bereich: "constructor" }]) {
+  for (const e of [wasser("2026-12-18", 5), wasser("2026-02-30", 5), wasser("2026-01-01", "5"), oel("2026-01-01", 151), strom("2026-01-01", 5), null, { bereich: "constructor" }]) {
     assert.ok(R.bereinige(e, h).fehler, JSON.stringify(e));
   }
 });

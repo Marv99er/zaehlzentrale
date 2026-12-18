@@ -157,7 +157,7 @@ function kurzreihe(x, perioden) {
 function uebersicht() {
   const r = R.alleReihen(daten.eintraege), [perioden, wahl] = zeitwahl(r);
   return [
-    el("header", {}, el("h1", {}, "Zählzentrale"), el("a", { href: "#/mehr" }, "Mehr")),
+    el("header", {}, el("h1", {}, "Zählzentrale")),
     installieren && el("section", { class: "hinweis" }, el("p", {}, "Installiere die App, dann hast du sie auf dem Startbildschirm."),
       el("button", { type: "button", onclick: async () => { const i = installieren; installieren = null; await i.prompt(); zeichne(false); } }, "Installieren")),
     backupHinweis && el("section", { class: "hinweis", id: "backup-hinweis" },
@@ -165,6 +165,8 @@ function uebersicht() {
       el("div", { class: "knoepfe" }, el("button", { type: "button", onclick: backupMachen }, "Backup sichern"),
         el("button", { type: "button", class: "zweit", onclick: () => { backupHinweis = false; zeichne(false); } }, "Später"))),
     el("section", { class: "tank-bereich", "aria-label": "Öltank" }, oelTank(r.oel)),
+    el("section", { class: "leiste", "aria-label": "Ablesung eintragen" }, el("h2", {}, "Ablesung eintragen"),
+      Object.entries(R.BEREICHE).map(([b, name]) => el("a", { href: `#/neu/${b}/ablesung` }, symbol(SYMBOL[b]), name))),
     daten.eintraege.length ? el("div", { class: "blatt verlaufsblatt" }, wahl,
       Object.entries(R.BEREICHE).map(([b, name]) => {
         const reihen = reihenFuer(b, r).filter((x) => x.reihe.stuetzen.length > 1);
@@ -174,9 +176,7 @@ function uebersicht() {
           reihen.length ? reihen.map((x) => kurzreihe(x, perioden))
             : el("p", { class: "leise" }, letzterEintrag(b) ? "Ab der zweiten Ablesung siehst du hier den Verbrauch." : "Noch keine Ablesung."));
       }))
-      : el("p", { class: "start" }, "Lies deine Zähler ab und trag die Zahlen unten ein. Ab der zweiten Ablesung rechnet die App deinen Verbrauch aus."),
-    el("nav", { class: "leiste", "aria-label": "Ablesung eintragen" }, el("span", {}, "Ablesung eintragen"),
-      Object.entries(R.BEREICHE).map(([b, name]) => el("a", { href: `#/neu/${b}/ablesung` }, symbol(SYMBOL[b]), name))),
+      : el("p", { class: "start" }, "Lies deine Zähler ab und trag die Zahlen oben ein. Ab der zweiten Ablesung rechnet die App deinen Verbrauch aus."),
   ];
 }
 
@@ -193,7 +193,7 @@ function bereichAnsicht(b) {
   const r = R.alleReihen(daten.eintraege), [perioden, wahl] = zeitwahl(r);
   const eintraege = daten.eintraege.filter((e) => e.bereich === b).sort(neuesteZuerst);
   return [
-    el("header", {}, zurueck("#/", "Übersicht"), el("h1", {}, R.BEREICHE[b])),
+    el("header", {}, el("h1", {}, R.BEREICHE[b])),
     b === "oel" ? el("section", { class: "tank-bereich", "aria-label": "Öltank" }, oelTank(r.oel)) : letzterStand(b),
     el("div", { class: "knoepfe" }, el("a", { class: "knopf", href: `#/neu/${b}/ablesung` }, "Ablesung eintragen"),
       b === "oel" ? el("a", { class: "knopf zweit", href: "#/neu/oel/lieferung" }, "Getankt")
@@ -370,7 +370,7 @@ function mehr() {
   }
   const leer = !daten.eintraege.length;
   return [
-    el("header", {}, zurueck("#/", "Übersicht"), el("h1", {}, "Mehr")),
+    el("header", {}, el("h1", {}, "Mehr")),
     el("section", { class: "blatt" }, el("h2", {}, "Monatliche Erinnerung"),
       el("p", {}, "Dein Kalender erinnert dich jeden Monat ans Ablesen. Wähl Tag und Uhrzeit und speichere den Termin dann in deinem Kalender. Wenn du am 1. abliest, sind die Monatswerte am genauesten."),
       el("div", { class: "feld" }, el("label", { for: "tag" }, "Tag im Monat"), tag),
@@ -389,6 +389,18 @@ function mehr() {
 }
 
 // ---------- Navigation ----------
+// Die Leiste unten steht in jeder Ansicht. Formulare zählen zu ihrem Bereich.
+function navLeiste() {
+  const [, wo, a] = location.hash.split("/");
+  const bearbeitet = wo === "bearbeiten" && daten.eintraege.find((x) => x.id === a);
+  const aktiv = wo === "mehr" ? "mehr" : bearbeitet ? bearbeitet.bereich
+    : (wo === "bereich" || wo === "neu") && Object.hasOwn(R.BEREICHE, a ?? "") ? a : "start";
+  const ziele = [["start", "#/", "haus", "Übersicht"], ...Object.entries(R.BEREICHE).map(([b, name]) => [b, `#/bereich/${b}`, SYMBOL[b], name]),
+    ["mehr", "#/mehr", "mehr", "Mehr"]];
+  return el("nav", { class: "tabs", "aria-label": "Bildschirme" }, ziele.map(([id, href, bild, name]) =>
+    el("a", { href, "aria-current": id === aktiv ? "page" : null }, symbol(bild), el("span", {}, name))));
+}
+
 function seite() {
   const [, wo, a, b] = location.hash.split("/");
   const bereich = Object.hasOwn(R.BEREICHE, a ?? "");
@@ -402,7 +414,7 @@ function seite() {
   return uebersicht();
 }
 function zeichne(neueSeite = true) {
-  main.replaceChildren(...seite().flat(3).filter(Boolean));
+  main.replaceChildren(...seite().flat(3).filter(Boolean), navLeiste());
   if (!neueSeite) return;
   scrollTo(0, 0);
   (main.querySelector("form.neu input") ?? main).focus({ preventScroll: true });

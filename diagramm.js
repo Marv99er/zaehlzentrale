@@ -13,6 +13,8 @@ const PFADE = {
   blitz: "M13.5 2.5 5 13.5h6l-1 8 9-11.5h-6.5z",
   links: "m14.5 5-7 7 7 7",
   rechts: "m9.5 5 7 7-7 7",
+  haus: "M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z",
+  mehr: "M6.5 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM13.5 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM20.5 12a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z",
 };
 export function symbol(name) {
   const s = svg("svg", { viewBox: "0 0 24 24", class: `symbol symbol-${name}`, "aria-hidden": "true" });

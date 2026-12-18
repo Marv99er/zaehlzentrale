@@ -16,8 +16,9 @@ export const BEREICHE = { oel: "Öl", wasser: "Wasser", strom: "Strom" };
 export const zaehlerVon = (bereich) => Object.keys(ZAEHLER).filter((z) => ZAEHLER[z].bereich === bereich);
 
 const EPS = 1e-6;
-// Höhenanzeige und Lieferschein passen nie exakt zusammen, bis 3 cm Abweichung sind in Ordnung.
-const TOLERANZ_LIEFERUNG = zuLiter(3) + EPS;
+// Die Höhenanzeige ist ungenau, vor allem bei fast leerem Tank. Eine Lieferung setzt den Stand darum
+// neu: Sie wird nie abgelehnt, nur weil Anzeige und Lieferschein nicht zusammenpassen.
+const TOLERANZ_LIEFERUNG = Infinity;
 
 // ---------- Datum ----------
 export const tagVon = (iso) => Date.parse(`${iso}T00:00:00Z`) / 864e5;
@@ -62,9 +63,6 @@ export function bereinige(e, heute) {
     if (!zahl(e.cm, TANK.cm)) return fehler(`Die Höhe muss zwischen 0 und ${TANK.cm} cm liegen.`);
     if (e.art === "ablesung") return { eintrag: { ...basis, cm: e.cm } };
     if (!zahl(e.liter, TANK.liter) || e.liter === 0) return fehler(`Die Liefermenge muss zwischen 0 und ${TANK.liter} Litern liegen.`);
-    if (zuLiter(e.cm) - e.liter < -TOLERANZ_LIEFERUNG) {
-      return fehler("Liefermenge und Stand passen nicht zusammen: Im Tank wäre weniger, als geliefert wurde.");
-    }
     return { eintrag: { ...basis, cm: e.cm, liter: e.liter } };
   }
   if (e.art === "wechsel") {
@@ -93,6 +91,7 @@ function punkteRoh(eintraege, reihe) {
     if (reihe === "oel") {
       if (e.bereich !== "oel") continue;
       p.nach = zuLiter(e.cm);
+      // Vor der Lieferung: Stand danach minus Liefermenge. Passt das nicht zur letzten Ablesung, zählt 0 L Verbrauch.
       p.vor = p.sonder ? Math.max(0, p.nach - e.liter) : p.nach;
       if (p.sonder) p.tol = TOLERANZ_LIEFERUNG;
     } else if (p.sonder) {
@@ -227,6 +226,11 @@ const reihenVon = (e) => e.bereich === "oel" ? ["oel"] : e.art === "wechsel" ? [
 export function pruefe(andere, neu) {
   const doppelt = andere.find((e) => e.bereich === neu.bereich && e.datum === neu.datum && e.art === neu.art && e.zaehler === neu.zaehler);
   if (doppelt) return { fehler: `Für den ${datumText(neu.datum)} gibt es schon so einen Eintrag. Bearbeite ihn im Verlauf.` };
+  // Nur ein grober Zahlendreher wird nachgefragt, kleine Abweichungen der Anzeige nie.
+  if (neu.art === "lieferung" && zuLiter(neu.cm) < neu.liter - zuLiter(10)) {
+    const l = (v) => Math.round(v).toLocaleString("de-DE");
+    return { frage: "sicher", text: `Laut Anzeige sind nur ${l(zuLiter(neu.cm))} L im Tank, geliefert wurden ${l(neu.liter)} L. Stimmen beide Werte?` };
+  }
   const alle = [...andere, neu], tag = tagVon(neu.datum);
   for (const r of reihenVon(neu)) {
     const reihe = baueReihe(alle, r);
